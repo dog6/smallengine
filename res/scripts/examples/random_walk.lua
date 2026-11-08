@@ -1,18 +1,18 @@
 local world_id = world_id
 local manager = Entman
 
-local CIRCLE_COUNT = 100
+local CIRCLE_COUNT = 30
 local CIRCLE_RADIUS = 5
 
-local SPEED = 120
+local SPEED = 240
 local MIN_DISTANCE = 100
 local MAX_DISTANCE = 300
 local MIN_ANGLE = 0.15
 local MAX_TRIES = 50
-local LEGS_REMEMBERED = 20
+local LEGS_REMEMBERED = 1
 
-local TRAIL_STEP = 3
-local TRAIL_THICKNESS = 3
+local TRAIL_STEP = 5
+local TRAIL_THICKNESS = 5
 
 local screen = game_window.resolution
 local walkers = {}
