@@ -27,7 +27,8 @@ static sol::object WrapComponent(sol::this_state s, const std::string& name, Com
 }
 
 
-static void RegisterEntity(sol::state& lua)
+
+void ECSLuaBindings::RegisterEntity(sol::state& lua)
 {
     lua.new_usertype<Entity>("Entity",
         "AddComponent", [](Entity& self, const std::string& name, sol::this_state s) {
@@ -37,14 +38,14 @@ static void RegisterEntity(sol::state& lua)
             return WrapComponent(s, name, self.GetComponentByName(name));
         },
         "SetPosition", &Entity::SetPosition,
+        "Move", &Entity::Move,
         "GetPosition", &Entity::GetPosition,
         "SetLinearVelocity", &Entity::SetLinearVelocity,
         "GetLinearVelocity", &Entity::GetLinearVelocity
     );
 }
 
-
-static void RegisterEntityManager(sol::state& lua)
+void ECSLuaBindings::RegisterEntityManager(sol::state& lua)
 {
     lua.new_usertype<EntityManager>("Entman",
         sol::no_constructor,
@@ -103,12 +104,32 @@ static void RegisterEntityManager(sol::state& lua)
 
                 return stored.get();
             }
+        ),
+
+        "AddLine", sol::overload(
+            [](std::string name, b2WorldId w, vec2f start, vec2f end, float thickness,
+               ColorRGB col, bool isStatic, bool useMeters) -> Entity*
+            {
+                auto& stored = EntityManager::AddEntity(
+                    EntityFactory::CreateLineEntity(
+                        std::move(name), w, start, end, thickness,
+                        col.toSFColor(), isStatic, useMeters));
+                return stored.get();
+            },
+            [](std::string name, b2WorldId w, vec2f start, vec2f end, float thickness,
+               ColorRGBA col, bool isStatic, bool useMeters) -> Entity*
+            {
+                auto& stored = EntityManager::AddEntity(
+                    EntityFactory::CreateLineEntity(
+                        std::move(name), w, start, end, thickness,
+                        col.toSFColor(), isStatic, useMeters));
+                return stored.get();
+            }
         )
     );
 }
 
-
-static void RegisterEntityFactory(sol::state& lua)
+void ECSLuaBindings::RegisterEntityFactory(sol::state& lua)
 {
     using sg::Content::EntityFactory;
 
@@ -139,10 +160,63 @@ static void RegisterEntityFactory(sol::state& lua)
                 return EntityFactory::CreateRectEntity(
                     std::move(name), w, pos, size, col.toSFColor(), isStatic, useMeters);
             }
+        ),
+
+        "CreateLineEntity", sol::overload(
+            [](std::string name, b2WorldId w, vec2f start, vec2f end, float thickness,
+               ColorRGB col, bool isStatic, bool useMeters) {
+                return EntityFactory::CreateLineEntity(
+                    std::move(name), w, start, end, thickness, col.toSFColor(), isStatic, useMeters);
+            },
+            [](std::string name, b2WorldId w, vec2f start, vec2f end, float thickness,
+               ColorRGBA col, bool isStatic, bool useMeters) {
+                return EntityFactory::CreateLineEntity(
+                    std::move(name), w, start, end, thickness, col.toSFColor(), isStatic, useMeters);
+            },
+            [](std::string name, b2WorldId w, vec2f start, vec2f dir, float dist, float thickness,
+               ColorRGB col, bool isStatic, bool useMeters) {
+                return EntityFactory::CreateLineEntity(
+                    std::move(name), w, start, dir, dist, thickness, col.toSFColor(), isStatic, useMeters);
+            },
+            [](std::string name, b2WorldId w, vec2f start, vec2f dir, float dist, float thickness,
+               ColorRGBA col, bool isStatic, bool useMeters) {
+                return EntityFactory::CreateLineEntity(
+                    std::move(name), w, start, dir, dist, thickness, col.toSFColor(), isStatic, useMeters);
+            }
         )
+
     );
 }
 
+void ECSLuaBindings::RegisterDrawableComponent(sol::state& lua)
+{
+    using sg::ECS::Components::DrawableComponent;
+
+    lua.new_usertype<DrawableComponent>("DrawableComponent",
+        sol::no_constructor,
+
+        "GetDrawable",      &DrawableComponent::GetDrawable,
+        "GetTransformable", &DrawableComponent::GetTransformable,
+        "SetTexture", [](DrawableComponent& self, sf::Texture& tex) {
+            self.SetTexture(tex);
+        },
+        "GetTexture",       &DrawableComponent::GetTexture
+    );
+}
+
+void ECSLuaBindings::RegisterPhysicsComponent(sol::state& lua)
+{
+    using sg::ECS::Components::PhysicsComponent;
+
+    lua.new_usertype<PhysicsComponent>("PhysicsComponent",
+        sol::no_constructor,
+
+        "GetBody",     &PhysicsComponent::GetBody,
+        "Update",      &PhysicsComponent::Update,
+        "SetPosition", &PhysicsComponent::SetPosition,
+        "GetPosition", &PhysicsComponent::GetPosition
+    );
+}
 
 // static void Register
 void ECSLuaBindings::Register(sol::state &lua)
@@ -151,6 +225,8 @@ void ECSLuaBindings::Register(sol::state &lua)
     RegisterEntity(lua);
     RegisterEntityManager(lua);
     RegisterEntityFactory(lua);
+    RegisterDrawableComponent(lua);
+    RegisterPhysicsComponent(lua);
     lua["entman"] = &EntityManager::entman;
 
 }

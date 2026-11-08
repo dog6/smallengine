@@ -1,5 +1,9 @@
 [[scripts]]
-path = "D:/Projects/CPP/smallgame/res/scripts/pyramid_rain.lua"
+path = "D:/Projects/CPP/smallgame/res/scripts/pyramid.lua"
 
 [[scripts]]
 path = "D:/Projects/CPP/smallgame/res/scripts/wall_border.lua"
+
+[[scripts]]
+path = "D:/Projects/CPP/smallgame/res/scripts/rain.lua"
+

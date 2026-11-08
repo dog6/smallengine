@@ -31,7 +31,12 @@ namespace sg::ECS {
             static bool HasEntity(int entity_id);
 
             static void Update();
-
+            static inline int next_id = 0;
+            static inline bool updating = false;
+            static inline std::vector<std::unique_ptr<Entity>> pending;
+            static inline std::vector<Entity*> pending_remove;
+            static void FlushPending();
+            
     };
 
 }

@@ -16,6 +16,7 @@ namespace sg::Core {
 		public:
 			static std::string ReadFile(const std::string& filePath);
 			static bool WriteFile(const std::string& filepath, const std::string& content);
+			static bool CheckFileExists(const std::string& filepath);
 		};
 
 }

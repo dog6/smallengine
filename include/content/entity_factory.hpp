@@ -30,7 +30,11 @@ namespace sg::Content {
         static std::unique_ptr<Entity> CreateRectEntity(std::string name, b2WorldId worldId, vec2f pos,
                                         vec2f size, sf::Color col, bool isStatic, bool useMeterScale);
 
+        static std::unique_ptr<Entity> CreateLineEntity(std::string name, b2WorldId worldId, vec2f startPos, vec2f endPos, 
+                                        float thickness, sf::Color col, bool isStatic, bool useMeterScale);
 
+        static std::unique_ptr<Entity> CreateLineEntity(std::string name, b2WorldId worldId, vec2f startPos, vec2f dir, 
+                                        float dist, float thickness, sf::Color col, bool isStatic, bool useMeterScale);
 
 
     };

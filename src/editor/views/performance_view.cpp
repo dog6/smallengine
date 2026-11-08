@@ -19,6 +19,8 @@ namespace sg::Editor
             ImGui::Text("Entities: %zu", m_stats.entityCount);
             ImGui::Text("Physics step: %.3f ms",
                         m_stats.physicsStepMs);
+            ImGui::Text("Draw step: %.3f ms",
+                        m_stats.drawStepMs);
         }
 
         ImGui::End();

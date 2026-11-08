@@ -3,57 +3,78 @@
 #include "ecs/components/physics_component.hpp"
 #include "core/smath.hpp"
 #include <spdlog/spdlog.h>
+#include <cmath>               // std::abs
+#include <box2d/box2d.h>       // b2Body_GetPosition and related
+
+#include <SFML/Graphics.hpp>
 
 using namespace sg::Graphics;
 using namespace sg::Core;
 // Renderer will need to implement some kind of sf::View
 
-void sg::Graphics::Renderer::RenderEntitites(sf::RenderWindow *window, const std::vector<std::unique_ptr<sg::ECS::Entity>> &ents)
+void Renderer::RenderEntities(sf::RenderWindow& window, const std::vector<std::unique_ptr<sg::ECS::Entity>>& ents)
 {
+    // View values. Calculate one time for each frame.
+    const sf::View& view = window.getView();
+    const sf::Vector2f c = view.getCenter();
+    const sf::Vector2f h = view.getSize() * 0.5f;
 
     for (const auto& e : ents) {
         if (!e) continue;
 
-        // Get sg::Core::DrawableComponent from Entity
-        auto* drawableComp = e->GetComponent<sg::ECS::Components::DrawableComponent>();
-        if (drawableComp == nullptr) continue;
+        auto* dc = e->GetDrawableComponent();            // cached pointer
+        if (!dc) continue;
 
-        // Get sf::Drawable from DrawableComponent
-        sf::Drawable* d = drawableComp->GetDrawable(); 
-        if (d == nullptr) continue;
+        sf::Drawable* d = dc->GetDrawable();
+        if (!d) continue;
 
-        // Sync PhysicsComponent (Box2D) position/rotation with DrawableComponent (SFML) position/rotation
-        if (auto* physComp = e->GetComponent<sg::ECS::Components::PhysicsComponent>()) {
+        if (auto* pc = e->GetPhysicsComponent()) {
+            if (auto* tf = dc->GetTransformable()) {
+                const b2BodyId bid = pc->GetBody().GetBodyId();
+                const sf::Vector2f pos = metersToPixels(b2Body_GetPosition(bid));
 
-            if (auto* tf = drawableComp->GetTransformable()) {
-                b2BodyId bid = physComp->GetBody().GetBodyId();
-                tf->setPosition(metersToPixels(b2Body_GetPosition(bid)));
+                // Cull with the radius of the entity.
+                const float r = dc->GetCullRadius();
+                if (std::abs(pos.x - c.x) > h.x + r ||
+                    std::abs(pos.y - c.y) > h.y + r)
+                    continue;
+
+                tf->setPosition(pos);
                 tf->setRotation(sf::radians(b2Rot_GetAngle(b2Body_GetRotation(bid))));
             }
-            
         }
 
-        // Draw to window
-        window->draw(*d);
+        window.draw(*d);
     }
-
 }
 
-void Renderer::Render(sf::RenderWindow *window,
-                      const std::vector<std::unique_ptr<sg::ECS::Entity>> &ents)
+void Renderer::Display()
 {
+    if (window) window->display();
+}
+
+float Renderer::GetLastFrameTime() const { return m_lastFrameTime; }
+
+Renderer::Renderer(sf::RenderWindow *window) { this->window = window; }
+
+void Renderer::Render(sf::RenderWindow *window, const std::vector<std::unique_ptr<sg::ECS::Entity>> &ents)
+{
+    
     if (window == nullptr) {
         spdlog::error("Cannot draw to null window");
         return;
     }
 
+    renderClock.restart();
+
     // Clear last frame
     window->clear(clearBufferColor);
 
     // Render Entities
-    if (ents.size() > 0) RenderEntitites(window, ents);
+    if (ents.size() > 0) RenderEntities(*window, ents);
 
-    // Display window
-    // window->display();
+    m_lastFrameTime = renderClock.getElapsedTime().asSeconds() * 1000.0f;
+    
+    // Display window is called outside via Display() method
 
 }

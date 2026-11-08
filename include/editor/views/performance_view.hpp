@@ -11,6 +11,7 @@ namespace sg::Editor
         float fps = 0.0f;
         std::size_t entityCount = 0;
         float physicsStepMs = 0.0f;
+        float drawStepMs = 0.0f;
     };
 
     class PerformanceView final : public EditorView

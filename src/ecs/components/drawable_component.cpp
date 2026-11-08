@@ -12,7 +12,27 @@ DrawableComponent::DrawableComponent(std::unique_ptr<sf::Drawable> d) : drawable
 }
 
 
-void DrawableComponent::Update(Entity& owner)
+void DrawableComponent::SetTexture(sf::Texture& tex)
+{
+    this->texture = &tex;
+    
+}
+
+sf::Texture* sg::ECS::Components::DrawableComponent::GetTexture() { return this->texture; }
+
+
+
+// drawable_component.cpp
+void DrawableComponent::UpdateCullRadius()
+{
+    if (auto* shape = dynamic_cast<sf::Shape*>(drawable.get())) {
+        const sf::FloatRect b = shape->getLocalBounds();
+        const sf::Vector2f s = shape->getScale();
+        cullRadius = 0.5f * std::hypot(b.size.x * s.x, b.size.y * s.y);
+    }
+}
+
+void DrawableComponent::Update(Entity &owner)
 {
     if (transformable == nullptr) return;
 
@@ -25,5 +45,6 @@ void DrawableComponent::Update(Entity& owner)
     b2Vec2 p = b2Body_GetPosition(id);
     b2Rot  r = b2Body_GetRotation(id);
     transformable->setPosition(metersToPixels(p));
-    transformable->setRotation(sf::radians(b2Rot_GetAngle(r)));
+    // transformable->setRotation(sf::radians(b2Rot_GetAngle(r)));
+    transformable->setRotation(sf::radians(b2Rot_GetAngle(b2Body_GetRotation(id))));
 }

@@ -1,0 +1,22 @@
+[[scripts]]
+path = "D:/Projects/CPP/smallgame/res/scripts/block_world/config.lua"
+
+
+[[scripts]]
+path = "D:/Projects/CPP/smallgame/res/scripts/block_world/block_world.lua"
+
+
+[[scripts]]
+path = "D:/Projects/CPP/smallgame/res/scripts/block_world/world.lua"
+
+[[scripts]]
+path = "D:/Projects/CPP/smallgame/res/scripts/block_world/player.lua"
+
+[[scripts]]
+path = "D:/Projects/CPP/smallgame/res/scripts/block_world/camera.lua"
+
+[[scripts]]
+path = "D:/Projects/CPP/smallgame/res/scripts/block_world/input.lua"
+
+[[scripts]]
+path = "D:/Projects/CPP/smallgame/res/scripts/block_world/renderer.lua"

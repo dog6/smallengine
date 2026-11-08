@@ -22,3 +22,20 @@ std::unique_ptr<sf::Drawable> ShapeFactory::MakeCircle(float radius, sf::Color c
     return circle;
     
 }
+
+std::unique_ptr<sf::Drawable> sg::Graphics::ShapeFactory::MakeLine(
+    sf::Vector2f start, sf::Vector2f end, float thickness, sf::Color color)
+{
+    sf::Vector2f delta = end - start;
+    float length = delta.length() + thickness;
+
+    auto line = std::make_unique<sf::RectangleShape>(sf::Vector2f(length, thickness));
+    line->setFillColor(color);
+    line->setOrigin({ length * 0.5f, thickness * 0.5f });
+    line->setPosition((start + end) * 0.5f);
+
+    if (delta.lengthSquared() > 0.0f) {
+        line->setRotation(delta.angle());
+    }
+    return line;
+}

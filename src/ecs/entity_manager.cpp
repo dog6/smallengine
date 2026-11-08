@@ -8,66 +8,79 @@ using namespace sg::ECS;
 Entity* EntityManager::MakeEntity(std::string name)
 {
     spdlog::info("Making entity {}", name);
-    
-    std::unique_ptr<Entity> ent = std::make_unique<Entity>(name);
-    return ent.get();
+    return AddEntity(std::make_unique<Entity>(name)).get();
 }
 
 std::size_t EntityManager::RemoveEntity(int index)
 {
+    if (index < 0 || index >= static_cast<int>(entman.size())) {
+        spdlog::warn("RemoveEntity: index {} is not valid", index);
+        return entman.size();
+    }
+
     spdlog::info("Removing entity at index {}", index);
-    
-    auto it = entman.erase(entman.begin()+index);
-    return  sizeof(it)/sizeof(Entity);
+
+    if (updating) {
+        pending_remove.push_back(entman[index].get());
+    } else {
+        entman.erase(entman.begin() + index);
+    }
+    return entman.size();
 }
 
 std::unique_ptr<Entity>& EntityManager::AddEntity(std::unique_ptr<Entity> ent)
 {
-    spdlog::info("Adding entity {}", ent.get()->GetName());
-    ent->SetId(entman.size()+1);
-    return EntityManager::entman.emplace_back(std::move(ent));
-}
+    static std::unique_ptr<Entity> none;
 
-Entity *sg::ECS::EntityManager::GetEntity(int entity_id)
-{
-    if (entity_id < entman.size() && entity_id >= 0) {
-
-        auto is_equal = [entity_id](const std::unique_ptr<sg::ECS::Entity>& ent) { 
-            return ent->GetId() == entity_id; 
-        };
-
-        // find_if entity_id == iterator entity id
-        std::vector<std::unique_ptr<sg::ECS::Entity>>::iterator it = std::find_if(entman.begin(), entman.end(), is_equal);
-
-        if (it != entman.end()){
-            return it->get();
-        }
-
+    if (!ent) {
+        spdlog::error("AddEntity: the entity is null");
+        return none;
     }
-    return nullptr;
-    // return entman[entity_id];
+
+    ent->SetId(++next_id);
+    auto& list = updating ? pending : entman;
+    return list.emplace_back(std::move(ent));
 }
 
-bool sg::ECS::EntityManager::HasEntity(int entity_id)
+Entity* EntityManager::GetEntity(int entity_id)
 {
+    auto it = std::find_if(entman.begin(), entman.end(),
+        [entity_id](const std::unique_ptr<Entity>& ent) {
+            return ent->GetId() == entity_id;
+        });
 
-    // lambda predicate
-    auto is_equal = [entity_id](const std::unique_ptr<sg::ECS::Entity>& ent) { 
-        return ent->GetId() == entity_id; 
-    };
+    return it != entman.end() ? it->get() : nullptr;
+}
 
-    // find_if entity_id == iterator entity id
-    std::vector<std::unique_ptr<sg::ECS::Entity>>::iterator it = std::find_if(entman.begin(), entman.end(), is_equal);
+bool EntityManager::HasEntity(int entity_id)
+{
+    return GetEntity(entity_id) != nullptr;
+}
 
-    return it != entman.end();
+void EntityManager::FlushPending()
+{
+    if (!pending_remove.empty()) {
+        auto is_removed = [](const std::unique_ptr<Entity>& e) {
+            return std::find(pending_remove.begin(), pending_remove.end(), e.get())
+                   != pending_remove.end();
+        };
+        entman.erase(std::remove_if(entman.begin(), entman.end(), is_removed), entman.end());
+        pending_remove.clear();
+    }
 
+    for (auto& e : pending) {
+        entman.emplace_back(std::move(e));
+    }
+    pending.clear();
 }
 
 void EntityManager::Update()
 {
-    for(auto& e : entman) {
-        auto ent = e.get();
-        // need function to find entity by ID
-        ent->Update();
+    updating = true;
+    for (auto& e : entman) {
+        e->Update();
     }
+    updating = false;
+
+    FlushPending();
 }

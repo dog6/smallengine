@@ -1,4 +1,5 @@
 #include "core/filereader.hpp"
+#include <filesystem>
 #include <spdlog/spdlog.h>
 
 using namespace sg::Core;
@@ -79,4 +80,9 @@ bool FileReader::WriteFile(const std::string& filepath, const std::string& conte
     file.close();
 
     return true;
+}
+
+bool FileReader::CheckFileExists(const std::string &filepath)
+{
+    return std::filesystem::exists(filepath);
 }

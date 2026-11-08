@@ -92,6 +92,14 @@ sg::Core::vec2f Entity::GetPosition()
     };
 }
 
+void sg::ECS::Entity::Move(sg::Core::vec2f dir, float dist)
+{
+    // Calculate new position based on provided direction and distance
+    sg::Core::vec2f pos = this->GetPosition();
+    sg::Core::vec2f newPos = sg::Core::vec2f(pos.x+(dir.x*dist), pos.y+(dir.y*dist));
+    this->SetPosition(newPos);
+}
+
 void Entity::SetLinearVelocity(sg::Core::vec2f velocity)
 {
     auto* physComp =

@@ -1,5 +1,6 @@
 #include "scripting/bindings/graphics_lua_bindings.hpp"
 
+#include "content/texture_store.hpp"
 #include "graphics/shape_factory.hpp"
 #include "graphics/scolor.hpp"
 
@@ -42,8 +43,18 @@ void GraphicsLuaBindings::RegisterColor(sol::state& lua)
     );
 }
 
+void GraphicsLuaBindings::RegisterTextureStore(sol::state& lua)
+{
+    using sg::Content::TextureStore;
+
+    sol::table texture_store = lua.create_named_table("TextureStore");
+    texture_store["INVALID_TEXTURE"]     = TextureStore::INVALID_TEXTURE;
+    texture_store["LoadTextureFromFile"] = &TextureStore::LoadTextureFromFile;
+    texture_store["GetTexture"]          = &TextureStore::GetTexture;
+}
 
 void GraphicsLuaBindings::Register(sol::state &lua)
 {
     RegisterColor(lua);
+    RegisterTextureStore(lua);
 }
