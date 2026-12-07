@@ -24,7 +24,7 @@ namespace sg::ECS::Components {
     private:
         std::unique_ptr<sf::Drawable> drawable;
         sf::Transformable* transformable = nullptr;  // non-owning, can be null
-        sf::Texture* texture; // ptr because textures are optional
+        sf::Texture* texture = nullptr; // non-owning; textures are optional
     };
 
 }

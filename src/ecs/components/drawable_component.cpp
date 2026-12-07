@@ -3,6 +3,7 @@
 #include <SFML/Graphics/Drawable.hpp>
 #include "ecs/entity.hpp"
 #include "core/smath.hpp"
+#include <spdlog/spdlog.h>
 
 using namespace sg::ECS::Components;
 using namespace sg::Core;
@@ -14,8 +15,16 @@ DrawableComponent::DrawableComponent(std::unique_ptr<sf::Drawable> d) : drawable
 
 void DrawableComponent::SetTexture(sf::Texture& tex)
 {
-    this->texture = &tex;
-    
+    if (auto* shape = dynamic_cast<sf::Shape*>(drawable.get())) {
+        shape->setTexture(&tex);
+    } else if (auto* sprite = dynamic_cast<sf::Sprite*>(drawable.get())) {
+        sprite->setTexture(tex);
+    } else {
+        spdlog::error("Cannot set texture: drawable type does not support textures");
+        return;
+    }
+
+    texture = &tex;
 }
 
 sf::Texture* sg::ECS::Components::DrawableComponent::GetTexture() { return this->texture; }
